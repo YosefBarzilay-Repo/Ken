@@ -105,6 +105,18 @@
       transform: none;
     }
 
+    .danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #d98a8a;
+    }
+
+    .danger:hover {
+      background: #f4c5c5;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
     button:focus-visible,
     input:focus-visible,
     textarea:focus-visible,
@@ -642,6 +654,12 @@
       gap: 8px;
     }
 
+    .row-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
     .inline-row {
       display: flex;
       align-items: center;
@@ -760,7 +778,8 @@
     const STORAGE_KEY = "ken.state.v1";
     const UI_KEY = "ken.ui.v1";
     const FULLSCREEN_KEY = "ken.fullscreen.promptSeen.v1";
-    const APP_NAME = "Ken";
+    const AUDIT_KEY = "ken.audit.v1";
+    const APP_NAME = "Kan";
 
     const STATUS_ORDER = ["pending", "paid", "overdue", "cancelled"];
     const TASK_STATUSES = ["open", "in_progress", "done"];
@@ -864,6 +883,24 @@
       },
       saveUi(ui) {
         localStorage.setItem(UI_KEY, JSON.stringify(ui));
+      },
+      getAudit() {
+        try {
+          const raw = localStorage.getItem(AUDIT_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return {
+            openCount: Number(parsed.openCount ?? 0),
+            ip: typeof parsed.ip === "string" ? parsed.ip : ""
+          };
+        } catch {
+          return { openCount: 0, ip: "" };
+        }
+      },
+      saveAudit(audit) {
+        localStorage.setItem(AUDIT_KEY, JSON.stringify({
+          openCount: Number(audit.openCount ?? 0),
+          ip: typeof audit.ip === "string" ? audit.ip : ""
+        }));
       }
     };
 
@@ -886,15 +923,41 @@
     const app = document.getElementById("app");
     const fullscreenOverlay = document.getElementById("fullscreenOverlay");
     const fullscreenButton = document.getElementById("fullscreenButton");
+    const audit = Storage.getAudit();
+    let auditIpRequested = false;
 
     setManifest();
     bindGlobalEvents();
     maybeShowFullscreenOverlay();
+    bumpAuditOpenCount();
+    ensureAuditIp();
     render();
 
     function normalizeState(input) {
       const events = Array.isArray(input?.events) ? input.events.map(normalizeEvent) : [];
       return { events };
+    }
+
+    function bumpAuditOpenCount() {
+      audit.openCount += 1;
+      Storage.saveAudit(audit);
+    }
+
+    async function ensureAuditIp() {
+      if (auditIpRequested || audit.ip) return;
+      auditIpRequested = true;
+      try {
+        const response = await fetch("https://api.ipify.org?format=json", { cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (data && typeof data.ip === "string") {
+          audit.ip = data.ip;
+          Storage.saveAudit(audit);
+          if (isAdminMode()) render();
+        }
+      } catch {
+        // Ignore network failures.
+      }
     }
 
     function normalizeEvent(event) {
@@ -1101,6 +1164,9 @@
         case "edit-event":
           openEventForm(ui.activeEventId);
           break;
+        case "delete-event":
+          deleteEvent(target.dataset.eventId || ui.activeEventId);
+          break;
         case "open-dashboard":
           openDashboard(target.dataset.eventId);
           break;
@@ -1116,11 +1182,17 @@
         case "edit-expense":
           openExpenseForm(target.dataset.eventId, target.dataset.expenseId);
           break;
+        case "delete-expense":
+          deleteExpense(target.dataset.eventId || ui.activeEventId, target.dataset.expenseId);
+          break;
         case "add-task":
           openTaskForm(ui.activeEventId);
           break;
         case "edit-task":
           openTaskForm(target.dataset.eventId, target.dataset.taskId);
+          break;
+        case "delete-task":
+          deleteTask(target.dataset.eventId || ui.activeEventId, target.dataset.taskId);
           break;
         case "go-back":
           goBack();
@@ -1290,6 +1362,23 @@
       navigate("events", { back: null });
     }
 
+    function deleteEvent(eventId) {
+      const event = findEvent(eventId);
+      if (!event) return;
+      if (!window.confirm("למחוק את האירוע הזה?")) return;
+      const index = state.events.findIndex((item) => item.id === event.id);
+      if (index !== -1) {
+        state.events.splice(index, 1);
+      }
+      ui.activeEventId = state.events[0]?.id ?? null;
+      ui.editEventId = null;
+      ui.editExpenseId = null;
+      ui.editTaskId = null;
+      Storage.saveEvents(state.events);
+      Storage.saveUi({ activeEventId: ui.activeEventId });
+      navigate("events", { back: null });
+    }
+
     function saveExpenseForm(form) {
       const event = findEvent(ui.activeEventId);
       if (!event) return;
@@ -1354,6 +1443,17 @@
       openDashboard(event.id);
     }
 
+    function deleteExpense(eventId, expenseId) {
+      const event = findEvent(eventId);
+      if (!event) return;
+      const expense = findExpense(event, expenseId);
+      if (!expense) return;
+      if (!window.confirm("למחוק את ההוצאה הזו?")) return;
+      event.expenses = event.expenses.filter((item) => item.id !== expense.id);
+      Storage.saveEvents(state.events);
+      openDashboard(event.id);
+    }
+
     function saveTaskForm(form) {
       const event = findEvent(ui.activeEventId);
       if (!event) return;
@@ -1385,6 +1485,18 @@
         event.tasks.push(task);
       }
 
+      Storage.saveEvents(state.events);
+      openTasks(event.id);
+    }
+
+    function deleteTask(eventId, taskId) {
+      const event = findEvent(eventId);
+      if (!event) return;
+      const task = findTask(event, taskId);
+      if (!task) return;
+      if (!window.confirm("למחוק את המשימה הזו?")) return;
+      event.tasks = event.tasks.filter((item) => item.id !== task.id);
+      ui.expandedTaskId = null;
       Storage.saveEvents(state.events);
       openTasks(event.id);
     }
@@ -1589,6 +1701,9 @@
     }
 
     function render() {
+      if (isAdminMode()) {
+        ensureAuditIp();
+      }
       document.title = titleForView();
       app.innerHTML = `
         <div class="app-shell">
@@ -1733,6 +1848,7 @@
       if (!events.length) {
         return `
           <div class="section">
+            ${renderAuditPanel()}
             <div class="empty-state">
               <h2>אין עדיין אירועים</h2>
               <div>צרו אירוע ראשון כדי להתחיל לעקוב אחרי תקציבים ומשימות.</div>
@@ -1743,6 +1859,7 @@
 
       return `
         <section class="section">
+          ${renderAuditPanel()}
           <div class="stack">
             ${events.map((event) => createEventCard(event).outerHTML).join("")}
           </div>
@@ -1777,6 +1894,7 @@
               <div class="form-message" data-role="form-message"></div>
               <div class="row-wrap">
                 <button type="submit" class="primary">${event ? "שמירת שינויים" : "שמירת אירוע"}</button>
+                ${event ? `<button type="button" class="danger" data-action="delete-event" data-event-id="${event.id}">מחיקת אירוע</button>` : ""}
               </div>
             </form>
           </div>
@@ -1905,6 +2023,7 @@
               <div class="form-message" data-role="form-message"></div>
               <div class="row-wrap">
                 <button type="submit" class="primary" data-role="save-expense">${expense ? "שמירת שינויים" : "שמירת הוצאה"}</button>
+                ${expense ? `<button type="button" class="danger" data-action="delete-expense" data-event-id="${event.id}" data-expense-id="${expense.id}">מחיקת הוצאה</button>` : ""}
               </div>
             </form>
           </div>
@@ -1986,6 +2105,28 @@
       `;
     }
 
+    function renderAuditPanel() {
+      if (!isAdminMode()) return "";
+      const ipText = audit.ip || "בודק כתובת IP...";
+      const opensText = `${audit.openCount} פתיחות של האפליקציה`;
+      return `
+        <div class="card" style="border-color: var(--accent-mid); background: var(--surface-muted);">
+          <div class="row-between">
+            <div>
+              <div class="section-kicker">Audit</div>
+              <div class="section-title">גישה למפתחים</div>
+            </div>
+            <span class="pill pill--accent">רק למנהלים</span>
+          </div>
+          <div class="divider" style="margin: 12px 0;"></div>
+          <div class="stack" style="gap:8px;">
+            <div class="muted">${opensText}</div>
+            <div class="muted">IP: ${escapeHtml(ipText)}</div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderTaskForm() {
       const event = findEvent(ui.activeEventId);
       const task = ui.editTaskId ? findTask(event, ui.editTaskId) : null;
@@ -2019,6 +2160,7 @@
               <div class="form-message" data-role="form-message"></div>
               <div class="row-wrap">
                 <button type="submit" class="primary">${task ? "שמירת שינויים" : "שמירת משימה"}</button>
+                ${task ? `<button type="button" class="danger" data-action="delete-task" data-event-id="${event.id}" data-task-id="${task.id}">מחיקת משימה</button>` : ""}
               </div>
             </form>
           </div>
@@ -2126,6 +2268,10 @@
     function eventNameOrApp() {
       const event = findEvent(ui.activeEventId);
       return event ? event.name || APP_NAME : APP_NAME;
+    }
+
+    function isAdminMode() {
+      return state.events.some((event) => String(event.name || "").trim().toLowerCase() === "app admin");
     }
 
     function setTaskStatus(status) {
