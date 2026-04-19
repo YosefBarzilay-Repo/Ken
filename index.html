@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#5B7E3C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Ken</title>
+  <link rel="manifest" id="app-manifest" />
+  <style>
+    :root {
+      --bg: #f7faf4;
+      --surface: #ffffff;
+      --surface-muted: #e8f5bd;
+      --border: #d7e2c7;
+      --border-strong: #a2cb8b;
+      --text: #111827;
+      --muted: #6b7280;
+      --muted-2: #4b5563;
+      --accent: #5b7e3c;
+      --accent-soft: #e8f5bd;
+      --accent-mid: #a2cb8b;
+      --accent-strong: #47652f;
+      --success: #5b7e3c;
+      --success-soft: #e8f5bd;
+      --warning: #92400e;
+      --warning-soft: #fef3c7;
+      --danger: #c44545;
+      --danger-soft: #f9d7d7;
+      --neutral-soft: #edf1e6;
+      --shadow-none: none;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --nav-height: 56px;
+      --header-height: 64px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color-scheme: light;
+    }
+
+    body {
+      overscroll-behavior: none;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font: inherit;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      min-height: 44px;
+      border-radius: 12px;
+      padding: 10px 14px;
+      line-height: 1.1;
+      cursor: pointer;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button:hover {
+      background: #fafafa;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .primary:hover {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    .primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app-shell {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .topbar {
+      height: var(--header-height);
+      min-height: var(--header-height);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      flex: 0 0 auto;
+    }
+
+    .topbar__left,
+    .topbar__right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .topbar__title {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.18rem;
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand__mark {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 auto;
+      display: block;
+    }
+
+    .brand__title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .brand__subtitle {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .icon-btn,
+    .nav-btn,
+    .fab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 44px;
+      padding: 0;
+      flex: 0 0 auto;
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      display: block;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .content {
+      flex: 1 1 auto;
+      overflow: auto;
+      padding: 16px 16px calc(var(--nav-height) + 88px + var(--safe-bottom));
+      scroll-behavior: smooth;
+      scrollbar-gutter: stable;
+    }
+
+    .page {
+      animation: pageIn 0.18s ease-out;
+    }
+
+    @keyframes pageIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card,
+    .metric,
+    .panel,
+    .event-card,
+    .task-card,
+    .payment-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow-none);
+    }
+
+    .card,
+    .event-card,
+    .task-card,
+    .payment-card {
+      padding: 14px;
+    }
+
+    .event-card,
+    .task-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .event-card__header,
+    .task-card__header,
+    .row,
+    .row-between,
+    .row-wrap,
+    .metric__header,
+    .schedule-row,
+    .payment-detail,
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .event-card__header,
+    .task-card__header {
+      align-items: flex-start;
+    }
+
+    .event-card__title,
+    .task-card__title,
+    .section-title,
+    .panel-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .event-card__meta,
+    .task-card__meta,
+    .muted {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.35;
+    }
+
+    .small {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      line-height: 1;
+    }
+
+    .pill--neutral {
+      background: var(--neutral-soft);
+      color: #374151;
+    }
+
+    .pill--accent {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+
+    .pill--success {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .pill--warning {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .pill--danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .progress {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      border: 1px solid #d1d5db;
+    }
+
+    .progress__bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: inherit;
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .empty-state {
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .empty-state h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .metric {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .metric__label {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.2;
+    }
+
+    .metric__value {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .countdown {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .countdown__number {
+      font-size: 2.8rem;
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      margin-bottom: 6px;
+    }
+
+    .countdown__label {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      height: var(--nav-height);
+      min-height: var(--nav-height);
+      padding: 8px 12px calc(8px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex: 0 0 auto;
+    }
+
+    .nav-btn {
+      border-radius: 14px;
+      min-height: 40px;
+      padding: 0 8px;
+      color: var(--muted-2);
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .nav-btn.is-active {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border-color: var(--accent-mid);
+    }
+
+    .nav-btn.is-disabled {
+      opacity: 0.45;
+    }
+
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: calc(var(--nav-height) + 16px + var(--safe-bottom));
+      z-index: 20;
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      border-color: var(--accent);
+      background: var(--accent);
+      color: white;
+    }
+
+    .fab:hover {
+      background: var(--accent-strong);
+    }
+
+    .fab .icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field,
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field label,
+    .panel-title,
+    .section-kicker {
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .input,
+    .textarea,
+    .select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      min-height: 44px;
+      padding: 11px 12px;
+    }
+
+    .textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .help,
+    .form-message {
+      font-size: 0.88rem;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+
+    .form-message.is-error {
+      color: var(--danger);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+    }
+
+    .switch {
+      position: relative;
+      width: 52px;
+      height: 32px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      border: 1px solid var(--border);
+      flex: 0 0 auto;
+    }
+
+    .switch input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 3px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: white;
+      border: 1px solid var(--border);
+      transform: translateY(-50%);
+      transition: transform 0.16s ease;
+    }
+
+    .switch:has(input:checked) {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch:has(input:checked)::after {
+      transform: translate(20px, -50%);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .segmented button {
+      border-radius: 12px;
+      color: var(--muted-2);
+      background: var(--surface);
+    }
+
+    .segmented button.is-active {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      border-color: var(--accent-mid);
+    }
+
+    .payment-list,
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .payment-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .payment-card__fields {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .payment-card__actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .inline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    .task-card__body {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      gap: 10px;
+      flex-direction: column;
+    }
+
+    .task-card.is-expanded .task-card__body {
+      display: flex;
+    }
+
+    .task-description {
+      color: var(--muted-2);
+      font-size: 0.93rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .line-clamp {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+
+    .screen-note {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .fullscreen-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: none;
+    }
+
+    .fullscreen-overlay[hidden] {
+      display: none;
+    }
+
+    .fullscreen-card {
+      width: min(100%, 320px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface);
+      padding: 22px;
+      text-align: center;
+    }
+
+    .fullscreen-card h2 {
+      margin: 12px 0 8px;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .fullscreen-card p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.94rem;
+      line-height: 1.45;
+    }
+
+    .fullscreen-card .icon {
+      width: 28px;
+      height: 28px;
+      margin: 0 auto;
+      color: var(--accent);
+    }
+
+    .status-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .divider {
+      height: 1px;
+      width: 100%;
+      background: var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="fullscreenOverlay" class="fullscreen-overlay" hidden>
+    <div class="fullscreen-card">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+        <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+        <path d="M21 16v3a2 2 0 0 1-2 2h-3"></path>
+        <path d="M8 21H5a2 2 0 0 1-2-2v-3"></path>
+      </svg>
+      <h2>הקישו כדי להיכנס למסך מלא</h2>
+      <p>Ken עובד הכי טוב כאפליקציה עצמאית. כך הפריסה מרגישה כמו אפליקציה native ומוסתרת תצוגת הדפדפן.</p>
+      <button type="button" id="fullscreenButton" class="primary">מסך מלא</button>
+    </div>
+  </div>
+
+  <script type="module">
+    const STORAGE_KEY = "ken.state.v1";
+    const UI_KEY = "ken.ui.v1";
+    const FULLSCREEN_KEY = "ken.fullscreen.promptSeen.v1";
+    const APP_NAME = "Ken";
+
+    const STATUS_ORDER = ["pending", "paid", "overdue", "cancelled"];
+    const TASK_STATUSES = ["open", "in_progress", "done"];
+    const currency = new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", currencyDisplay: "symbol" });
+    const dateFormatter = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", year: "numeric" });
+    const dateFormatterNoYear = new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric" });
+
+    const Icons = {
+      home: `
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 10.5 12 3l9 7.5"></path>
+          <path d="M5 9.5V21h14V9.5"></path>
+        </svg>
+      `,
+      dashboard: `
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="8" height="8" rx="1.5"></rect>
+          <rect x="13" y="3" width="8" height="8" rx="1.5"></rect>
+          <rect x="3" y="13" width="8" height="8" rx="1.5"></rect>
+          <rect x="13" y="13" width="8" height="8" rx="1.5"></rect>
+        </svg>
+      `,
+      tasks: `
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 6h16"></path>
+          <path d="M4 12h16"></path>
+          <path d="M4 18h16"></path>
+          <path d="m7 6 1.5 1.5L11 5"></path>
+          <path d="m7 12 1.5 1.5L11 11"></path>
+        </svg>
+      `,
+      plus: `
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 5v14"></path>
+          <path d="M5 12h14"></path>
+        </svg>
+      `,
+      back: `
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m15 18-6-6 6-6"></path>
+        </svg>
+      `,
+      edit: `
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20h9"></path>
+          <path d="m16.5 3.5 4 4L8 20H4v-4Z"></path>
+        </svg>
+      `,
+      phone: `
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M22 16.9v2.7a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.3 19.3 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 1.8h2.7a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L7.7 8.9a16 16 0 0 0 6.4 6.4l.7-.7a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2.2Z"></path>
+        </svg>
+      `,
+      chevronRight: `
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 6 6 6-6 6"></path>
+        </svg>
+      `,
+      chevronDown: `
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      `,
+      fullscreen: `
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+          <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+          <path d="M21 16v3a2 2 0 0 1-2 2h-3"></path>
+          <path d="M8 21H5a2 2 0 0 1-2-2v-3"></path>
+        </svg>
+      `
+    };
+
+    const Storage = {
+      getState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { events: [] };
+          const parsed = JSON.parse(raw);
+          return normalizeState(parsed);
+        } catch {
+          return { events: [] };
+        }
+      },
+      saveState(nextState) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeState(nextState)));
+      },
+      getEvents() {
+        return this.getState().events;
+      },
+      saveEvents(events) {
+        this.saveState({ events });
+      },
+      getUi() {
+        try {
+          const raw = localStorage.getItem(UI_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      },
+      saveUi(ui) {
+        localStorage.setItem(UI_KEY, JSON.stringify(ui));
+      }
+    };
+
+    const state = Storage.getState();
+    const ui = {
+      view: "events",
+      activeEventId: Storage.getUi().activeEventId ?? null,
+      back: null,
+      editEventId: null,
+      editExpenseId: null,
+      editTaskId: null,
+      expandedTaskId: null
+    };
+    let currentView = ui.view;
+
+    if (ui.activeEventId && !state.events.some((event) => event.id === ui.activeEventId)) {
+      ui.activeEventId = null;
+    }
+
+    const app = document.getElementById("app");
+    const fullscreenOverlay = document.getElementById("fullscreenOverlay");
+    const fullscreenButton = document.getElementById("fullscreenButton");
+
+    setManifest();
+    bindGlobalEvents();
+    maybeShowFullscreenOverlay();
+    render();
+
+    function normalizeState(input) {
+      const events = Array.isArray(input?.events) ? input.events.map(normalizeEvent) : [];
+      return { events };
+    }
+
+    function normalizeEvent(event) {
+      return {
+        id: event?.id ?? crypto.randomUUID(),
+        name: event?.name ?? "",
+        date: event?.date ?? todayIso(),
+        estimatedBudget: Number(event?.estimatedBudget ?? 0),
+        participantCount: Number(event?.participantCount ?? 0),
+        expenses: Array.isArray(event?.expenses) ? event.expenses.map(normalizeExpense) : [],
+        tasks: Array.isArray(event?.tasks) ? event.tasks.map(normalizeTask) : []
+      };
+    }
+
+    function normalizeExpense(expense) {
+      const payments = Array.isArray(expense?.payments) && expense.payments.length
+        ? expense.payments.map(normalizePayment)
+        : [createPayment({
+            label: "תשלום",
+            amount: Number(expense?.totalAmount ?? 0),
+            status: "pending"
+          })];
+
+      return {
+        id: expense?.id ?? crypto.randomUUID(),
+        name: expense?.name ?? "",
+        category: expense?.category ?? "",
+        supplierPhone: expense?.supplierPhone ?? "",
+        totalAmount: Number(expense?.totalAmount ?? 0),
+        hasAdvancePayment: Boolean(expense?.hasAdvancePayment ?? false),
+        payments
+      };
+    }
+
+    function normalizeTask(task) {
+      return {
+        id: task?.id ?? crypto.randomUUID(),
+        title: task?.title ?? "",
+        description: task?.description ?? "",
+        status: TASK_STATUSES.includes(task?.status) ? task.status : "open",
+        dueDate: task?.dueDate ?? todayIso()
+      };
+    }
+
+    function normalizePayment(payment) {
+      return {
+        id: payment?.id ?? crypto.randomUUID(),
+        label: payment?.label ?? "",
+        amount: Number(payment?.amount ?? 0),
+        dueDate: payment?.dueDate ?? todayIso(),
+        status: STATUS_ORDER.includes(payment?.status) ? payment.status : "pending"
+      };
+    }
+
+    function createPayment(values = {}) {
+      return normalizePayment({
+        id: crypto.randomUUID(),
+        label: values.label ?? "",
+        amount: Number(values.amount ?? 0),
+        dueDate: values.dueDate ?? todayIso(),
+        status: values.status ?? "pending"
+      });
+    }
+
+    function createEmptyEvent() {
+      return {
+        id: crypto.randomUUID(),
+        name: "",
+        date: todayIso(),
+        estimatedBudget: "",
+        participantCount: ""
+      };
+    }
+
+    function createEmptyTask() {
+      return {
+        id: crypto.randomUUID(),
+        title: "",
+        description: "",
+        status: "open",
+        dueDate: todayIso()
+      };
+    }
+
+    function setManifest() {
+      const manifest = {
+        name: APP_NAME,
+        short_name: APP_NAME,
+        start_url: ".",
+        scope: ".",
+        display: "standalone",
+        orientation: "portrait",
+        theme_color: "#5B7E3C",
+        background_color: "#ffffff"
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const link = document.getElementById("app-manifest");
+      link.href = URL.createObjectURL(blob);
+    }
+
+    function bindGlobalEvents() {
+      app.addEventListener("click", handleClick);
+      app.addEventListener("submit", handleSubmit);
+      app.addEventListener("input", handleInput);
+      app.addEventListener("change", handleChange);
+      fullscreenButton.addEventListener("click", enterFullscreenAndDismiss);
+    }
+
+    function maybeShowFullscreenOverlay() {
+      const seen = localStorage.getItem(FULLSCREEN_KEY) === "1";
+      if (!seen) {
+        fullscreenOverlay.hidden = false;
+      }
+    }
+
+    async function enterFullscreenAndDismiss() {
+      localStorage.setItem(FULLSCREEN_KEY, "1");
+      try {
+        if (typeof document.documentElement.requestFullscreen === "function" && !document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch {
+        // Ignore fullscreen failures and continue into the app.
+      }
+      fullscreenOverlay.hidden = true;
+    }
+
+    function handleClick(event) {
+      const target = event.target.closest("[data-action], [data-tab], [data-set-status], [data-cycle-payment-status], [data-edit-task], [data-task-toggle]");
+      if (!target) return;
+
+      const action = target.dataset.action;
+      if (target.dataset.tab) {
+        event.preventDefault();
+        onTabClick(target.dataset.tab);
+        return;
+      }
+
+      if (target.dataset.setStatus) {
+        event.preventDefault();
+        setTaskStatus(target.dataset.setStatus);
+        return;
+      }
+
+      if (target.dataset.cyclePaymentStatus) {
+        event.preventDefault();
+        cyclePaymentStatus(target.dataset.cyclePaymentStatus);
+        return;
+      }
+
+      if (target.dataset.taskToggle) {
+        event.preventDefault();
+        toggleTaskExpansion(target.dataset.taskToggle);
+        return;
+      }
+
+      if (action) {
+        event.preventDefault();
+        runAction(action, target);
+      }
+    }
+
+    function handleSubmit(event) {
+      const form = event.target.closest("form");
+      if (!form) return;
+      event.preventDefault();
+      const formName = form.dataset.form;
+
+      if (formName === "event-form") {
+        saveEventForm(form);
+      } else if (formName === "expense-form") {
+        saveExpenseForm(form);
+      } else if (formName === "task-form") {
+        saveTaskForm(form);
+      }
+    }
+
+    function handleInput(event) {
+      const form = event.target.closest("form");
+      if (!form) return;
+      if (form.dataset.form === "expense-form") {
+        updateExpenseSummary(form);
+      }
+    }
+
+    function handleChange(event) {
+      const form = event.target.closest("form");
+      if (!form) return;
+      if (form.dataset.form === "expense-form" && event.target.matches('[data-role="advance-toggle"]')) {
+        const builder = form.querySelector('[data-role="payment-builder"]');
+        if (builder) builder.hidden = !event.target.checked;
+        if (event.target.checked) {
+          ensurePaymentRows(form);
+        }
+        updateExpenseSummary(form);
+      }
+    }
+
+    function runAction(action, target) {
+      switch (action) {
+        case "new-event":
+          openEventForm();
+          break;
+        case "edit-event":
+          openEventForm(ui.activeEventId);
+          break;
+        case "open-dashboard":
+          openDashboard(target.dataset.eventId);
+          break;
+        case "add-expense":
+          openExpenseForm(ui.activeEventId);
+          break;
+        case "open-expense":
+          openExpenseDetail(target.dataset.eventId, target.dataset.expenseId);
+          break;
+        case "open-tasks":
+          openTasks(target.dataset.eventId || ui.activeEventId);
+          break;
+        case "edit-expense":
+          openExpenseForm(target.dataset.eventId, target.dataset.expenseId);
+          break;
+        case "add-task":
+          openTaskForm(ui.activeEventId);
+          break;
+        case "edit-task":
+          openTaskForm(target.dataset.eventId, target.dataset.taskId);
+          break;
+        case "go-back":
+          goBack();
+          break;
+        case "toggle-payment-row":
+          removePaymentRow(target);
+          break;
+        case "add-payment-row":
+          addPaymentRow(target);
+          break;
+        case "toggle-fullscreen":
+          enterFullscreenAndDismiss();
+          break;
+        case "task-detail-edit":
+          openTaskForm(target.dataset.eventId, target.dataset.taskId);
+          break;
+        default:
+          break;
+      }
+    }
+
+    function onTabClick(tab) {
+      if (tab === "home") {
+        navigate("events", { back: null });
+        return;
+      }
+      if (!ui.activeEventId) return;
+      if (tab === "dashboard") {
+        openDashboard(ui.activeEventId);
+        return;
+      }
+      if (tab === "tasks") {
+        openTasks(ui.activeEventId);
+      }
+    }
+
+    function goBack() {
+      if (!ui.back) {
+        navigate("events", { back: null });
+        return;
+      }
+      navigate(ui.back.view, ui.back);
+    }
+
+    function navigate(view, options = {}) {
+      currentView = view;
+      ui.view = view;
+      ui.back = options.back ?? null;
+      ui.editEventId = options.editEventId ?? null;
+      ui.editExpenseId = options.editExpenseId ?? null;
+      ui.editTaskId = options.editTaskId ?? null;
+      ui.expandedTaskId = options.expandedTaskId ?? ui.expandedTaskId;
+      if (Object.prototype.hasOwnProperty.call(options, "activeEventId")) {
+        ui.activeEventId = options.activeEventId;
+      }
+      if (ui.activeEventId && !state.events.some((event) => event.id === ui.activeEventId)) {
+        ui.activeEventId = null;
+      }
+      Storage.saveUi({ activeEventId: ui.activeEventId });
+      render();
+    }
+
+    function openDashboard(eventId) {
+      navigate("dashboard", {
+        activeEventId: eventId,
+        back: { view: "events" }
+      });
+    }
+
+    function openTasks(eventId) {
+      navigate("tasks", {
+        activeEventId: eventId,
+        back: { view: "dashboard", activeEventId: eventId }
+      });
+    }
+
+    function openEventForm(eventId = null) {
+      const event = eventId ? findEvent(eventId) : null;
+      const back = ui.view === "dashboard" ? { view: "dashboard", activeEventId: ui.activeEventId } : { view: "events" };
+      ui.editEventId = eventId;
+      currentView = "event-form";
+      ui.view = "event-form";
+      ui.back = back;
+      ui.activeEventId = eventId ? eventId : ui.activeEventId;
+      Storage.saveUi({ activeEventId: ui.activeEventId });
+      render();
+      populateEventForm(event);
+    }
+
+    function openExpenseForm(eventId, expenseId = null) {
+      const event = findEvent(eventId);
+      if (!event) return;
+      const expense = expenseId ? findExpense(event, expenseId) : null;
+      const back = ui.view === "expense-detail"
+        ? { view: "expense-detail", activeEventId: eventId, expenseId }
+        : { view: "dashboard", activeEventId: eventId };
+      currentView = "expense-form";
+      ui.view = "expense-form";
+      ui.activeEventId = eventId;
+      ui.editExpenseId = expenseId;
+      ui.back = back;
+      Storage.saveUi({ activeEventId: ui.activeEventId });
+      render();
+      populateExpenseForm(event, expense);
+    }
+
+    function openExpenseDetail(eventId, expenseId) {
+      const event = findEvent(eventId);
+      if (!event) return;
+      currentView = "expense-detail";
+      ui.view = "expense-detail";
+      ui.activeEventId = eventId;
+      ui.editExpenseId = expenseId;
+      ui.back = { view: "dashboard", activeEventId: eventId };
+      Storage.saveUi({ activeEventId: ui.activeEventId });
+      render();
+    }
+
+    function openTaskForm(eventId, taskId = null) {
+      const event = findEvent(eventId);
+      if (!event) return;
+      const task = taskId ? findTask(event, taskId) : null;
+      currentView = "task-form";
+      ui.view = "task-form";
+      ui.activeEventId = eventId;
+      ui.editTaskId = taskId;
+      ui.back = { view: "tasks", activeEventId: eventId };
+      Storage.saveUi({ activeEventId: ui.activeEventId });
+      render();
+      populateTaskForm(task);
+    }
+
+    function saveEventForm(form) {
+      const name = form.elements.name.value.trim();
+      const date = form.elements.date.value;
+      const estimatedBudget = Number(form.elements.estimatedBudget.value);
+      const participantCount = Number(form.elements.participantCount.value);
+      if (!name || !date) {
+        setFormMessage(form, "הזינו שם אירוע ותאריך אירוע.", true);
+        return;
+      }
+
+      if (ui.editEventId) {
+        const event = findEvent(ui.editEventId);
+        if (!event) return;
+        event.name = name;
+        event.date = date;
+        event.estimatedBudget = Number.isFinite(estimatedBudget) ? estimatedBudget : 0;
+        event.participantCount = Number.isFinite(participantCount) ? participantCount : 0;
+        ui.activeEventId = event.id;
+      } else {
+        const event = normalizeEvent({
+          id: crypto.randomUUID(),
+          name,
+          date,
+          estimatedBudget: Number.isFinite(estimatedBudget) ? estimatedBudget : 0,
+          participantCount: Number.isFinite(participantCount) ? participantCount : 0,
+          expenses: [],
+          tasks: []
+        });
+        state.events.push(event);
+        ui.activeEventId = event.id;
+      }
+
+      Storage.saveEvents(state.events);
+      Storage.saveUi({ activeEventId: ui.activeEventId });
+      navigate("events", { back: null });
+    }
+
+    function saveExpenseForm(form) {
+      const event = findEvent(ui.activeEventId);
+      if (!event) return;
+
+      const name = form.elements.name.value.trim();
+      const category = form.elements.category.value.trim();
+      const supplierPhone = form.elements.supplierPhone.value.trim();
+      const totalAmount = Number(form.elements.totalAmount.value);
+      const hasAdvancePayment = Boolean(form.elements.hasAdvancePayment.checked);
+
+      if (!name) {
+        setFormMessage(form, "הזינו שם הוצאה.", true);
+        return;
+      }
+      if (!Number.isFinite(totalAmount) || totalAmount < 0) {
+        setFormMessage(form, "הזינו סכום כולל תקין.", true);
+        return;
+      }
+
+      let payments;
+      if (hasAdvancePayment) {
+        payments = collectPaymentRows(form);
+        if (!payments.length) {
+        setFormMessage(form, "הוסיפו לפחות תשלום אחד.", true);
+          return;
+        }
+        const remaining = roundCurrency(totalAmount - payments.reduce((sum, payment) => sum + payment.amount, 0));
+        if (Math.abs(remaining) > 0.01) {
+          setFormMessage(form, "סכומי התשלומים חייבים להסתכם לסכום הכולל.", true);
+          return;
+        }
+      } else {
+        payments = [createPayment({
+          label: "תשלום",
+          amount: totalAmount,
+          dueDate: todayIso(),
+          status: "pending"
+        })];
+      }
+
+      const payload = {
+        id: ui.editExpenseId ?? crypto.randomUUID(),
+        name,
+        category,
+        supplierPhone,
+        totalAmount,
+        hasAdvancePayment,
+        payments
+      };
+
+      const nextExpense = normalizeExpense(payload);
+      if (ui.editExpenseId) {
+        const index = event.expenses.findIndex((expense) => expense.id === ui.editExpenseId);
+        if (index !== -1) {
+          event.expenses[index] = nextExpense;
+        }
+      } else {
+        event.expenses.push(nextExpense);
+      }
+
+      Storage.saveEvents(state.events);
+      openDashboard(event.id);
+    }
+
+    function saveTaskForm(form) {
+      const event = findEvent(ui.activeEventId);
+      if (!event) return;
+
+      const title = form.elements.title.value.trim();
+      const description = form.elements.description.value.trim();
+      const status = form.elements.status.value;
+      const dueDate = form.elements.dueDate.value;
+
+      if (!title || !dueDate) {
+        setFormMessage(form, "הזינו כותרת ותאריך יעד למשימה.", true);
+        return;
+      }
+
+      const task = normalizeTask({
+        id: ui.editTaskId ?? crypto.randomUUID(),
+        title,
+        description,
+        status,
+        dueDate
+      });
+
+      if (ui.editTaskId) {
+        const index = event.tasks.findIndex((item) => item.id === ui.editTaskId);
+        if (index !== -1) {
+          event.tasks[index] = task;
+        }
+      } else {
+        event.tasks.push(task);
+      }
+
+      Storage.saveEvents(state.events);
+      openTasks(event.id);
+    }
+
+    function updateExpenseSummary(form) {
+      const totalInput = form.elements.totalAmount;
+      const total = Number(totalInput.value);
+      const advance = form.elements.hasAdvancePayment.checked;
+      const summary = form.querySelector('[data-role="payment-summary"]');
+      const saveButton = form.querySelector('[data-role="save-expense"]');
+      const helper = form.querySelector('[data-role="allocation-helper"]');
+      const builder = form.querySelector('[data-role="payment-builder"]');
+
+      if (builder) builder.hidden = !advance;
+
+      if (!advance) {
+        if (summary) summary.textContent = "תיווצר אוטומטית שורת תשלום אחת.";
+        if (helper) helper.textContent = "נותר להקצות: " + formatCurrency(0);
+        if (saveButton) saveButton.disabled = false;
+        return;
+      }
+
+      ensurePaymentRows(form);
+      const payments = collectPaymentRows(form);
+      const allocated = payments.reduce((sum, payment) => sum + payment.amount, 0);
+      const remaining = roundCurrency((Number.isFinite(total) ? total : 0) - allocated);
+      if (helper) {
+        helper.textContent = `נותר להקצות: ${formatCurrency(remaining)}`;
+      }
+      if (summary) {
+        summary.textContent = `${payments.length} תשלומים בלוח.`;
+      }
+      if (saveButton) {
+        saveButton.disabled = Math.abs(remaining) > 0.01 || !Number.isFinite(total);
+      }
+    }
+
+    function populateEventForm(event) {
+      const form = document.querySelector('[data-form="event-form"]');
+      if (!form) return;
+      form.elements.name.value = event?.name ?? "";
+      form.elements.date.value = event?.date ?? todayIso();
+      form.elements.estimatedBudget.value = event?.estimatedBudget ?? "";
+      form.elements.participantCount.value = event?.participantCount ?? "";
+      setFormMessage(form, "");
+    }
+
+    function populateExpenseForm(event, expense) {
+      const form = document.querySelector('[data-form="expense-form"]');
+      if (!form) return;
+      form.elements.name.value = expense?.name ?? "";
+      form.elements.category.value = expense?.category ?? "";
+      form.elements.supplierPhone.value = expense?.supplierPhone ?? "";
+      form.elements.totalAmount.value = expense?.totalAmount ?? "";
+      form.elements.hasAdvancePayment.checked = Boolean(expense?.hasAdvancePayment);
+
+      const builder = form.querySelector('[data-role="payment-builder"]');
+      if (builder) builder.hidden = !form.elements.hasAdvancePayment.checked;
+      const rows = form.querySelector('[data-role="payment-rows"]');
+      rows.innerHTML = "";
+
+      if (expense?.hasAdvancePayment && Array.isArray(expense.payments) && expense.payments.length) {
+        expense.payments.forEach((payment) => rows.appendChild(createPaymentRow(payment)));
+      } else if (expense?.hasAdvancePayment) {
+        rows.appendChild(createPaymentRow(createPayment({ label: "מקדמה", amount: 0, dueDate: todayIso(), status: "pending" })));
+      }
+
+      updateExpenseSummary(form);
+      setFormMessage(form, "");
+    }
+
+    function populateTaskForm(task) {
+      const form = document.querySelector('[data-form="task-form"]');
+      if (!form) return;
+      form.elements.title.value = task?.title ?? "";
+      form.elements.description.value = task?.description ?? "";
+      form.elements.status.value = task?.status ?? "open";
+      form.elements.dueDate.value = task?.dueDate ?? todayIso();
+      syncTaskSegmentedControl(form, form.elements.status.value);
+      setFormMessage(form, "");
+    }
+
+    function createPaymentRow(payment = createPayment()) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "payment-card";
+      wrapper.dataset.paymentId = payment.id;
+      wrapper.innerHTML = `
+        <div class="payment-card__fields">
+          <div class="field">
+            <label>תווית</label>
+            <input class="input" name="label" data-payment-field="label" value="${escapeHtml(payment.label)}" placeholder="מקדמה" />
+          </div>
+          <div class="field">
+            <label>סכום</label>
+            <input class="input" name="amount" data-payment-field="amount" type="number" min="0" step="0.01" value="${payment.amount}" placeholder="0" />
+          </div>
+          <div class="field">
+            <label>תאריך יעד</label>
+            <input class="input" name="dueDate" data-payment-field="dueDate" type="date" value="${payment.dueDate}" />
+          </div>
+          <div class="field">
+            <label>סטטוס</label>
+            <select class="select" name="status" data-payment-field="status">
+              ${STATUS_ORDER.map((status) => `<option value="${status}" ${status === payment.status ? "selected" : ""}>${displayStatus(status)}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+        <div class="payment-card__actions">
+          <button type="button" data-action="toggle-payment-row">הסרה</button>
+        </div>
+      `;
+      return wrapper;
+    }
+
+    function createTaskCard(task, eventId) {
+      const expanded = ui.expandedTaskId === task.id;
+      const card = document.createElement("div");
+      card.className = `task-card${expanded ? " is-expanded" : ""}`;
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.dataset.taskToggle = task.id;
+      card.dataset.taskId = task.id;
+      card.dataset.eventId = eventId;
+      card.innerHTML = `
+        <div class="task-card__header">
+          <div style="min-width:0; flex:1 1 auto;">
+            <p class="task-card__title">${escapeHtml(task.title)}</p>
+            <p class="task-card__meta line-clamp">${escapeHtml(task.description || "לא נוסף תיאור.")}</p>
+            <p class="task-card__meta">${formatTaskMeta(task.dueDate)}</p>
+          </div>
+          ${pillHtml(task.status, displayTaskStatus(task.status))}
+        </div>
+        <div class="task-card__body">
+          <div class="task-description">${escapeHtml(task.description || "לא נוסף תיאור.")}</div>
+          <div class="row-between">
+            <span class="small">${formatDate(task.dueDate)}</span>
+            <button type="button" data-action="edit-task" data-event-id="${eventId}" data-task-id="${task.id}">עריכה</button>
+          </div>
+        </div>
+      `;
+      return card;
+    }
+
+    function createPaymentStatusButton(payment, eventId, expenseId) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "payment-card";
+      btn.dataset.cyclePaymentStatus = payment.id;
+      btn.dataset.eventId = eventId;
+      btn.dataset.expenseId = expenseId;
+      btn.innerHTML = `
+        <div class="payment-detail">
+          <div style="min-width:0; flex:1 1 auto;">
+            <div class="row-between">
+              <strong>${escapeHtml(payment.label || "תשלום")}</strong>
+              ${pillHtml(payment.status, displayStatus(payment.status))}
+            </div>
+            <div class="small">${formatCurrency(payment.amount)} - ${formatDate(payment.dueDate)}</div>
+          </div>
+          <span aria-hidden="true">${Icons.chevronRight}</span>
+        </div>
+      `;
+      return btn;
+    }
+
+    function createEventCard(event) {
+      const totalSpent = eventTotalSpent(event);
+      const estimated = Number(event.estimatedBudget || 0);
+      const usedPercent = estimated > 0 ? Math.min(100, (totalSpent / estimated) * 100) : 0;
+      const openTasks = event.tasks.filter((task) => task.status !== "done").length;
+      const days = daysUntil(event.date);
+      const daysLabel = daysBadgeLabel(days);
+      const daysClass = days >= 0 ? "pill--accent" : "pill--danger";
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "event-card";
+      card.dataset.action = "open-dashboard";
+      card.dataset.eventId = event.id;
+      card.innerHTML = `
+        <div class="event-card__header">
+          <div style="min-width:0; flex:1 1 auto;">
+            <p class="event-card__title">${escapeHtml(event.name || "אירוע ללא שם")}</p>
+            <p class="event-card__meta">${formatDate(event.date)}</p>
+          </div>
+          <span class="pill ${daysClass}">${escapeHtml(daysLabel)}</span>
+        </div>
+        <div class="stack" style="gap:8px;">
+          <div class="row-between small">
+            <span>${formatCurrency(totalSpent)} מתוך ${formatCurrency(estimated)}</span>
+            <span>${Math.round(usedPercent)}%</span>
+          </div>
+          <div class="progress" aria-hidden="true">
+            <div class="progress__bar" style="width:${usedPercent}%"></div>
+          </div>
+          <div class="row-between">
+            <span class="pill pill--neutral">${openTasks} משימות פתוחות</span>
+            <span class="small">${event.participantCount || 0} אורחים</span>
+          </div>
+        </div>
+      `;
+      return card;
+    }
+
+    function render() {
+      document.title = titleForView();
+      app.innerHTML = `
+        <div class="app-shell">
+          ${renderTopbar()}
+          <main class="content">
+            <div class="page">
+              ${renderView()}
+            </div>
+          </main>
+          ${renderTabBar()}
+        </div>
+        ${renderFab()}
+      `;
+      if (ui.view === "expense-form") {
+        const form = document.querySelector('[data-form="expense-form"]');
+        if (form) updateExpenseSummary(form);
+      }
+      if (ui.view === "task-form") {
+        const form = document.querySelector('[data-form="task-form"]');
+        if (form) syncTaskSegmentedControl(form, form.elements.status.value);
+      }
+    }
+
+    function renderTopbar() {
+      if (ui.view === "events") {
+        return `
+          <header class="topbar">
+            <div class="topbar__title">
+              <div class="brand">
+                <svg class="brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+                  <rect x="2" y="2" width="44" height="44" rx="14" fill="#E8F5BD" stroke="#5B7E3C" stroke-width="2"></rect>
+                  <path d="M16 14v20" stroke="#5B7E3C" stroke-width="4" stroke-linecap="round"></path>
+                  <path d="M17 24h10" stroke="#5B7E3C" stroke-width="4" stroke-linecap="round"></path>
+                  <path d="M27 14 36 24" stroke="#5B7E3C" stroke-width="4" stroke-linecap="round"></path>
+                  <path d="M27 24 36 34" stroke="#5B7E3C" stroke-width="4" stroke-linecap="round"></path>
+                </svg>
+                <div class="brand__title">
+                  <h1 class="title" style="margin:0;">Ken</h1>
+                  <p class="brand__subtitle">ניהול אירועים, תקציבים ומשימות במקום אחד.</p>
+                </div>
+              </div>
+            </div>
+            <div class="topbar__right">
+              <button class="icon-btn" type="button" data-action="toggle-fullscreen" aria-label="מסך מלא">
+                ${Icons.fullscreen}
+              </button>
+            </div>
+          </header>
+        `;
+      }
+
+      const backVisible = Boolean(ui.back);
+      const headerTitle = headerTitleForView();
+      const headerSubtitle = headerSubtitleForView();
+
+      return `
+        <header class="topbar">
+          <div class="topbar__left">
+            ${backVisible ? `<button class="icon-btn" type="button" data-action="go-back" aria-label="חזרה">${Icons.back}</button>` : ""}
+          </div>
+          <div class="topbar__title">
+            <h1 class="title">${escapeHtml(headerTitle)}</h1>
+            ${headerSubtitle ? `<p class="subtitle">${escapeHtml(headerSubtitle)}</p>` : ""}
+          </div>
+          <div class="topbar__right">
+            ${renderHeaderActions()}
+          </div>
+        </header>
+      `;
+    }
+
+    function renderHeaderActions() {
+      if (ui.view === "dashboard") {
+        return `
+          <button class="icon-btn" type="button" data-action="edit-event" aria-label="עריכת אירוע">
+            ${Icons.edit}
+          </button>
+        `;
+      }
+      if (ui.view === "expense-detail") {
+        return `
+          <button class="icon-btn" type="button" data-action="edit-expense" data-event-id="${ui.activeEventId}" data-expense-id="${ui.editExpenseId}" aria-label="עריכת הוצאה">
+            ${Icons.edit}
+          </button>
+        `;
+      }
+      return `<button class="icon-btn" type="button" data-action="toggle-fullscreen" aria-label="מסך מלא">${Icons.fullscreen}</button>`;
+    }
+
+    function renderTabBar() {
+      return `
+        <footer class="tabs" role="tablist" aria-label="ניווט ראשי">
+          <button type="button" class="nav-btn ${ui.view === "events" ? "is-active" : ""}" data-tab="home" aria-label="בית">
+            ${Icons.home}
+          </button>
+          <button type="button" class="nav-btn ${ui.view === "dashboard" ? "is-active" : ""} ${ui.activeEventId ? "" : "is-disabled"}" data-tab="dashboard" aria-label="לוח בקרה" ${ui.activeEventId ? "" : "disabled"}>
+            ${Icons.dashboard}
+          </button>
+          <button type="button" class="nav-btn ${ui.view === "tasks" ? "is-active" : ""} ${ui.activeEventId ? "" : "is-disabled"}" data-tab="tasks" aria-label="משימות" ${ui.activeEventId ? "" : "disabled"}>
+            ${Icons.tasks}
+          </button>
+        </footer>
+      `;
+    }
+
+    function renderFab() {
+      if (ui.view === "events") {
+        return `<button type="button" class="fab" data-action="new-event" aria-label="יצירת אירוע">${Icons.plus}</button>`;
+      }
+      if (ui.view === "dashboard") {
+        return `<button type="button" class="fab" data-action="add-expense" aria-label="הוספת הוצאה">${Icons.plus}</button>`;
+      }
+      if (ui.view === "tasks") {
+        return `<button type="button" class="fab" data-action="add-task" aria-label="הוספת משימה">${Icons.plus}</button>`;
+      }
+      return "";
+    }
+
+    function renderView() {
+      switch (ui.view) {
+        case "events":
+          return renderEventsList();
+        case "event-form":
+          return renderEventForm();
+        case "dashboard":
+          return renderDashboard();
+        case "expense-form":
+          return renderExpenseForm();
+        case "expense-detail":
+          return renderExpenseDetail();
+        case "tasks":
+          return renderTasks();
+        case "task-form":
+          return renderTaskForm();
+        default:
+          return renderEventsList();
+      }
+    }
+
+    function renderEventsList() {
+      const events = [...state.events].sort((a, b) => new Date(a.date) - new Date(b.date));
+      if (!events.length) {
+        return `
+          <div class="section">
+            <div class="empty-state">
+              <h2>אין עדיין אירועים</h2>
+              <div>צרו אירוע ראשון כדי להתחיל לעקוב אחרי תקציבים ומשימות.</div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <section class="section">
+          <div class="stack">
+            ${events.map((event) => createEventCard(event).outerHTML).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderEventForm() {
+      const event = ui.editEventId ? findEvent(ui.editEventId) : null;
+      const title = event ? "עריכת אירוע" : "יצירת אירוע";
+      return `
+        <section class="section">
+          <div class="panel">
+            <h2 class="panel-title">${title}</h2>
+            <form class="form" data-form="event-form">
+              <div class="field">
+                <label for="event-name">שם האירוע</label>
+                <input id="event-name" class="input" name="name" type="text" placeholder="חתונה, השקה או טיול" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="event-date">תאריך האירוע</label>
+                <input id="event-date" class="input" name="date" type="date" />
+              </div>
+              <div class="field">
+                <label for="event-budget">תקציב משוער</label>
+                <input id="event-budget" class="input" name="estimatedBudget" type="number" min="0" step="0.01" placeholder="0" />
+              </div>
+              <div class="field">
+                <label for="event-participants">מספר אורחים</label>
+                <input id="event-participants" class="input" name="participantCount" type="number" min="0" step="1" placeholder="0" />
+              </div>
+              <div class="form-message" data-role="form-message"></div>
+              <div class="row-wrap">
+                <button type="submit" class="primary">${event ? "שמירת שינויים" : "שמירת אירוע"}</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderDashboard() {
+      const event = findEvent(ui.activeEventId);
+      if (!event) {
+        return `
+          <div class="empty-state">
+            <h2>בחרו אירוע</h2>
+            <div>צרו או פתחו אירוע ממסך הבית.</div>
+          </div>
+        `;
+      }
+
+      const totalSpent = eventTotalSpent(event);
+      const estimated = Number(event.estimatedBudget || 0);
+      const remaining = estimated - totalSpent;
+      const perParticipant = event.participantCount ? totalSpent / Number(event.participantCount) : null;
+      const openTasks = event.tasks.filter((task) => task.status !== "done").length;
+      const days = daysUntil(event.date);
+
+      return `
+        <section class="section">
+          <div class="stack">
+            <div class="card">
+              <div class="row-between">
+                <div>
+                  <h2 class="section-title">${escapeHtml(event.name || "אירוע ללא שם")}</h2>
+                  <div class="muted">${formatDate(event.date)}</div>
+                </div>
+                <button type="button" class="pill pill--accent" data-action="edit-event">עריכה</button>
+              </div>
+            </div>
+
+            <div class="metric-grid">
+              ${metricCard("תקציב משוער", formatCurrency(estimated))}
+              ${metricCard("סה\"כ הוצא", formatCurrency(totalSpent))}
+              ${metricCard("תקציב שנותר", formatCurrency(remaining), remaining < 0 ? "pill--danger" : "pill--neutral")}
+              ${metricCard("עלות לאורח", perParticipant == null ? "-" : formatCurrency(perParticipant))}
+            </div>
+
+            <div class="countdown">
+              <div class="countdown__number">${Math.abs(days)}</div>
+              <div class="countdown__label">${days >= 0 ? "ימים עד לאירוע" : "ימים מאז האירוע"}</div>
+            </div>
+
+            <button type="button" class="card" data-action="open-tasks" data-event-id="${event.id}" style="text-align:start;">
+              <div class="inline-row">
+                <div>
+                  <div class="section-title">משימות פתוחות</div>
+                  <div class="muted">${openTasks} משימות פתוחות</div>
+                </div>
+                <span class="pill pill--accent">${openTasks}</span>
+              </div>
+            </button>
+
+            <div class="section">
+              <div class="section-header">
+                <h2 class="section-title">הוצאות</h2>
+                <span class="small">${event.expenses.length} פריטים</span>
+              </div>
+              <div class="stack">
+                ${event.expenses.length ? event.expenses.map((expense) => expenseCardHtml(event, expense)).join("") : `
+                  <div class="empty-state">
+                    <h2>אין עדיין הוצאות</h2>
+                    <div>הוסיפו הוצאה כדי לעקוב אחרי תשלומי ספקים והתקדמות.</div>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderExpenseForm() {
+      const event = findEvent(ui.activeEventId);
+      const expense = ui.editExpenseId ? findExpense(event, ui.editExpenseId) : null;
+      const title = expense ? "עריכת הוצאה" : "הוספת הוצאה";
+      const isAdvance = Boolean(expense?.hasAdvancePayment);
+      return `
+        <section class="section">
+          <div class="panel">
+            <h2 class="panel-title">${title}</h2>
+            <form class="form" data-form="expense-form">
+              <div class="field">
+                <label for="expense-name">שם</label>
+                <input id="expense-name" class="input" name="name" type="text" placeholder="מקום, קייטרינג או הסעה" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="expense-category">קטגוריה</label>
+                <input id="expense-category" class="input" name="category" type="text" placeholder="ציוד, ספק או שירות" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="expense-phone">טלפון ספק</label>
+                <input id="expense-phone" class="input" name="supplierPhone" type="tel" inputmode="tel" placeholder="+1 555 555 5555" />
+              </div>
+              <div class="field">
+                <label for="expense-total">סכום כולל</label>
+                <input id="expense-total" class="input" name="totalAmount" type="number" min="0" step="0.01" placeholder="0" />
+              </div>
+              <div class="toggle-row">
+                <div>
+                  <div class="section-kicker">יש תשלום מקדמה?</div>
+                  <div class="help">הציגו לוח תשלומים עם כמה תשלומים.</div>
+                </div>
+                <label class="switch" aria-label="יש תשלום מקדמה">
+                  <input type="checkbox" name="hasAdvancePayment" data-role="advance-toggle" ${isAdvance ? "checked" : ""} />
+                </label>
+              </div>
+              <div class="panel" data-role="payment-builder" ${isAdvance ? "" : "hidden"}>
+                <div class="row-between">
+                  <div>
+                    <div class="section-kicker">לוח תשלומים</div>
+                    <div class="help" data-role="payment-summary">הוסיפו שורות תשלום שסכומן תואם לסכום הכולל.</div>
+                  </div>
+                  <button type="button" data-action="add-payment-row">הוספת תשלום</button>
+                </div>
+                <div class="help" data-role="allocation-helper">נותר להקצות: ${formatCurrency(0)}</div>
+                <div class="payment-list" data-role="payment-rows"></div>
+              </div>
+              <div class="form-message" data-role="form-message"></div>
+              <div class="row-wrap">
+                <button type="submit" class="primary" data-role="save-expense">${expense ? "שמירת שינויים" : "שמירת הוצאה"}</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderExpenseDetail() {
+      const event = findEvent(ui.activeEventId);
+      const expense = event ? findExpense(event, ui.editExpenseId) : null;
+      if (!event || !expense) {
+        return `
+          <div class="empty-state">
+            <h2>ההוצאה לא נמצאה</h2>
+            <div>חזרו ללוח הבקרה ובחרו פריט אחר.</div>
+          </div>
+        `;
+      }
+
+      return `
+        <section class="section">
+          <div class="card">
+            <div class="topline">
+              <div>
+                <h2 class="section-title">${escapeHtml(expense.name || "הוצאה ללא שם")}</h2>
+                <div class="muted">${escapeHtml(expense.category || "ללא קטגוריה")}</div>
+              </div>
+              <span class="pill pill--neutral">${formatCurrency(expense.totalAmount)}</span>
+            </div>
+            <div class="divider" style="margin: 12px 0;"></div>
+            <div class="inline-row">
+              <div>
+                <div class="section-kicker">טלפון ספק</div>
+                <div class="small">${escapeHtml(expense.supplierPhone || "לא נוסף טלפון")}</div>
+              </div>
+              ${expense.supplierPhone ? `<a class="pill pill--accent" href="tel:${escapeHtml(expense.supplierPhone)}">התקשרו</a>` : ""}
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-header">
+              <h2 class="section-title">לוח תשלומים</h2>
+              <span class="small">${expense.payments.length} תשלומים</span>
+            </div>
+            <div class="list">
+              ${expense.payments.map((payment) => createPaymentStatusButton(payment, event.id, expense.id).outerHTML).join("")}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTasks() {
+      const event = findEvent(ui.activeEventId);
+      if (!event) {
+        return `
+          <div class="empty-state">
+            <h2>בחרו אירוע</h2>
+            <div>פתחו קודם לוח בקרה, ואז נהל את המשימות של אותו אירוע.</div>
+          </div>
+        `;
+      }
+
+      return `
+        <section class="section">
+          <div class="section-header">
+            <h2 class="section-title">משימות</h2>
+            <span class="small">${event.tasks.length} פריטים</span>
+          </div>
+          <div class="list">
+            ${event.tasks.length ? event.tasks.map((task) => createTaskCard(task, event.id).outerHTML).join("") : `
+              <div class="empty-state">
+                <h2>אין עדיין משימות</h2>
+                <div>הוסיפו משימות כדי לעקוב אחרי מועדים והתקדמות באירוע הזה.</div>
+              </div>
+            `}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTaskForm() {
+      const event = findEvent(ui.activeEventId);
+      const task = ui.editTaskId ? findTask(event, ui.editTaskId) : null;
+      const title = task ? "עריכת משימה" : "הוספת משימה";
+      return `
+        <section class="section">
+          <div class="panel">
+            <h2 class="panel-title">${title}</h2>
+            <form class="form" data-form="task-form">
+              <div class="field">
+                <label for="task-title">כותרת</label>
+                <input id="task-title" class="input" name="title" type="text" placeholder="לשריין קייטרינג" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="task-description">תיאור</label>
+                <textarea id="task-description" class="textarea" name="description" placeholder="הוסיפו פרטים, אנשי קשר או הערות אספקה."></textarea>
+              </div>
+              <div class="field">
+                <label>סטטוס</label>
+                <input type="hidden" name="status" value="open" />
+                <div class="segmented" role="group" aria-label="סטטוס משימה">
+                  ${TASK_STATUSES.map((status) => `
+                    <button type="button" data-set-status="${status}">${displayTaskStatus(status)}</button>
+                  `).join("")}
+                </div>
+              </div>
+              <div class="field">
+                <label for="task-due-date">תאריך יעד</label>
+                <input id="task-due-date" class="input" name="dueDate" type="date" />
+              </div>
+              <div class="form-message" data-role="form-message"></div>
+              <div class="row-wrap">
+                <button type="submit" class="primary">${task ? "שמירת שינויים" : "שמירת משימה"}</button>
+              </div>
+            </form>
+          </div>
+        </section>
+      `;
+    }
+
+    function metricCard(label, value, pillClass = "pill--neutral") {
+      return `
+        <div class="metric">
+          <div class="metric__label">${escapeHtml(label)}</div>
+          <div class="metric__value">${escapeHtml(value)}</div>
+          <span class="pill ${pillClass}">${escapeHtml(label)}</span>
+        </div>
+      `;
+    }
+
+    function expenseCardHtml(event, expense) {
+      const paidCount = expense.payments.filter((payment) => payment.status === "paid").length;
+      const summary = `${paidCount} מתוך ${expense.payments.length} שולם`;
+      return `
+        <button type="button" class="event-card" data-action="open-expense" data-event-id="${event.id}" data-expense-id="${expense.id}">
+          <div class="event-card__header">
+            <div style="min-width:0; flex:1 1 auto;">
+              <p class="event-card__title">${escapeHtml(expense.name || "הוצאה ללא שם")}</p>
+              <p class="event-card__meta">${escapeHtml(expense.category || "ללא קטגוריה")}</p>
+            </div>
+            <span class="pill pill--neutral">${formatCurrency(expense.totalAmount)}</span>
+          </div>
+          <div class="row-between">
+            <span class="pill ${paymentSummaryClass(paidCount, expense.payments.length)}">${summary}</span>
+            <span class="small">${escapeHtml(expense.supplierPhone || "ללא טלפון")}</span>
+          </div>
+        </button>
+      `;
+    }
+
+    function paymentSummaryClass(paid, total) {
+      if (paid === total && total > 0) return "pill--success";
+      if (paid > 0) return "pill--accent";
+      return "pill--neutral";
+    }
+
+    function titleForView() {
+      switch (ui.view) {
+        case "events":
+          return "Ken";
+        case "event-form":
+          return ui.editEventId ? "עריכת אירוע" : "יצירת אירוע";
+        case "dashboard":
+          return eventNameOrApp();
+        case "expense-form":
+          return ui.editExpenseId ? "עריכת הוצאה" : "הוספת הוצאה";
+        case "expense-detail":
+          return "פרטי הוצאה";
+        case "tasks":
+          return "משימות";
+        case "task-form":
+          return ui.editTaskId ? "עריכת משימה" : "הוספת משימה";
+        default:
+          return "Ken";
+      }
+    }
+
+    function headerTitleForView() {
+      if (ui.view === "dashboard") {
+        const event = findEvent(ui.activeEventId);
+        return event ? event.name || "אירוע ללא שם" : "לוח בקרה";
+      }
+      if (ui.view === "expense-detail") {
+        return "פרטי הוצאה";
+      }
+      if (ui.view === "tasks") {
+        const event = findEvent(ui.activeEventId);
+        return event ? `${event.name || "אירוע ללא שם"} - משימות` : "משימות";
+      }
+      if (ui.view === "event-form") {
+        return ui.editEventId ? "עריכת אירוע" : "יצירת אירוע";
+      }
+      if (ui.view === "expense-form") {
+        return ui.editExpenseId ? "עריכת הוצאה" : "הוספת הוצאה";
+      }
+      if (ui.view === "task-form") {
+        return ui.editTaskId ? "עריכת משימה" : "הוספת משימה";
+      }
+      return "האירועים שלי";
+    }
+
+    function headerSubtitleForView() {
+      if (ui.view === "dashboard") {
+        const event = findEvent(ui.activeEventId);
+        return event ? formatDate(event.date) : "";
+      }
+      if (ui.view === "tasks") {
+        return "מוצג רק עבור האירוע הנוכחי.";
+      }
+      if (ui.view === "expense-detail") {
+        const event = findEvent(ui.activeEventId);
+        const expense = event ? findExpense(event, ui.editExpenseId) : null;
+        return expense ? expense.category || "" : "";
+      }
+      return "";
+    }
+
+    function eventNameOrApp() {
+      const event = findEvent(ui.activeEventId);
+      return event ? event.name || APP_NAME : APP_NAME;
+    }
+
+    function setTaskStatus(status) {
+      const form = document.querySelector('[data-form="task-form"]');
+      if (!form) return;
+      form.elements.status.value = status;
+      syncTaskSegmentedControl(form, status);
+    }
+
+    function syncTaskSegmentedControl(form, status) {
+      const buttons = Array.from(form.querySelectorAll("[data-set-status]"));
+      buttons.forEach((button) => {
+        button.classList.toggle("is-active", button.dataset.setStatus === status);
+      });
+      const hidden = form.elements.status;
+      if (hidden) hidden.value = status;
+    }
+
+    function toggleTaskExpansion(taskId) {
+      ui.expandedTaskId = ui.expandedTaskId === taskId ? null : taskId;
+      render();
+    }
+
+    function cyclePaymentStatus(paymentId) {
+      const event = findEvent(ui.activeEventId);
+      const expense = event ? event.expenses.find((item) => item.id === ui.editExpenseId) : null;
+      if (!event || !expense) return;
+      const payment = expense.payments.find((item) => item.id === paymentId);
+      if (!payment) return;
+      const index = STATUS_ORDER.indexOf(payment.status);
+      payment.status = STATUS_ORDER[(index + 1) % STATUS_ORDER.length];
+      Storage.saveEvents(state.events);
+      render();
+    }
+
+    function addPaymentRow(target) {
+      const form = target.closest("form");
+      if (!form) return;
+      const rows = form.querySelector('[data-role="payment-rows"]');
+      rows.appendChild(createPaymentRow(createPayment({ label: "", amount: 0, dueDate: todayIso(), status: "pending" })));
+      updateExpenseSummary(form);
+    }
+
+    function removePaymentRow(target) {
+      const row = target.closest(".payment-card");
+      const form = target.closest("form");
+      if (!row || !form) return;
+      row.remove();
+      ensurePaymentRows(form);
+      updateExpenseSummary(form);
+    }
+
+    function ensurePaymentRows(form) {
+      const rows = form.querySelector('[data-role="payment-rows"]');
+      if (!rows.children.length) {
+        const totalAmount = Number(form.elements.totalAmount.value) || 0;
+        rows.appendChild(createPaymentRow(createPayment({
+          label: "מקדמה",
+          amount: totalAmount,
+          dueDate: todayIso(),
+          status: "pending"
+        })));
+      }
+    }
+
+    function collectPaymentRows(form) {
+      const rows = Array.from(form.querySelectorAll(".payment-card"));
+      return rows.map((row) => {
+        const label = row.querySelector('[data-payment-field="label"]').value.trim();
+        const amount = Number(row.querySelector('[data-payment-field="amount"]').value);
+        const dueDate = row.querySelector('[data-payment-field="dueDate"]').value || todayIso();
+        const status = row.querySelector('[data-payment-field="status"]').value;
+        return createPayment({
+          id: row.dataset.paymentId || crypto.randomUUID(),
+          label,
+          amount: Number.isFinite(amount) ? amount : 0,
+          dueDate,
+          status
+        });
+      });
+    }
+
+    function findEvent(eventId) {
+      return state.events.find((event) => event.id === eventId) || null;
+    }
+
+    function findExpense(event, expenseId) {
+      return event?.expenses.find((expense) => expense.id === expenseId) || null;
+    }
+
+    function findTask(event, taskId) {
+      return event?.tasks.find((task) => task.id === taskId) || null;
+    }
+
+    function eventTotalSpent(event) {
+      return roundCurrency(
+        event.expenses.reduce((sum, expense) => {
+          return sum + expense.payments.reduce((paymentSum, payment) => paymentSum + (payment.status === "paid" ? Number(payment.amount || 0) : 0), 0);
+        }, 0)
+      );
+    }
+
+    function formatDate(dateValue) {
+      if (!dateValue) return "ללא תאריך";
+      return dateFormatter.format(localDateFromIso(dateValue));
+    }
+
+    function formatShortDate(dateValue) {
+      if (!dateValue) return "";
+      return dateFormatterNoYear.format(localDateFromIso(dateValue));
+    }
+
+    function formatTaskMeta(dateValue) {
+      const days = daysUntil(dateValue);
+      if (days === 0) return "למועד היום";
+      if (days > 0) return `בעוד ${days} ימים`;
+      return `באיחור של ${Math.abs(days)} ימים`;
+    }
+
+    function daysBadgeLabel(days) {
+      if (days === 0) return "היום";
+      if (days > 0) return `בעוד ${days} ימים`;
+      return `באיחור של ${Math.abs(days)} ימים`;
+    }
+
+    function daysUntil(dateValue) {
+      if (!dateValue) return 0;
+      const today = startOfDay(new Date());
+      const target = startOfDay(localDateFromIso(dateValue));
+      return Math.round((target - today) / 86400000);
+    }
+
+    function startOfDay(date) {
+      return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function localDateFromIso(iso) {
+      const [year, month, day] = iso.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    function todayIso() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatCurrency(value) {
+      const amount = Number.isFinite(Number(value)) ? Number(value) : 0;
+      return currency.format(amount);
+    }
+
+    function roundCurrency(value) {
+      return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
+    }
+
+    function pillHtml(status, label) {
+      return `<span class="pill ${pillClassForStatus(status)}">${escapeHtml(label)}</span>`;
+    }
+
+    function pillClassForStatus(status) {
+      switch (status) {
+        case "paid":
+        case "done":
+          return "pill--success";
+        case "overdue":
+          return "pill--danger";
+        case "in_progress":
+          return "pill--warning";
+        case "cancelled":
+          return "pill--neutral";
+        case "open":
+        case "pending":
+        default:
+          return "pill--accent";
+      }
+    }
+
+    function displayStatus(status) {
+      switch (status) {
+        case "pending":
+          return "ממתין";
+        case "paid":
+          return "שולם";
+        case "overdue":
+          return "באיחור";
+        case "cancelled":
+          return "בוטל";
+        default:
+          return status;
+      }
+    }
+
+    function displayTaskStatus(status) {
+      switch (status) {
+        case "open":
+          return "פתוח";
+        case "in_progress":
+          return "בביצוע";
+        case "done":
+          return "הושלם";
+        default:
+          return status;
+      }
+    }
+
+    function paymentStatusLabel(status) {
+      return displayStatus(status);
+    }
+
+    function paymentSummaryClassForPayment(status) {
+      return pillClassForStatus(status);
+    }
+
+    function setFormMessage(form, message, isError = false) {
+      const node = form.querySelector('[data-role="form-message"]');
+      if (!node) return;
+      node.textContent = message;
+      node.classList.toggle("is-error", Boolean(isError));
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function formatDateTimeForStatus(dateValue) {
+      const days = daysUntil(dateValue);
+      return days >= 0 ? `בעוד ${days} ימים` : `באיחור של ${Math.abs(days)} ימים`;
+    }
+
+    function expenseStatusSummary(expense) {
+      const paidCount = expense.payments.filter((payment) => payment.status === "paid").length;
+      return `${paidCount} מתוך ${expense.payments.length} שולם`;
+    }
+
+    function syncPaymentSummary(form) {
+      updateExpenseSummary(form);
+    }
+
+    function syncExpenseBuilder(form) {
+      updateExpenseSummary(form);
+    }
+
+    function formatPaymentDetail(payment) {
+      return `${formatCurrency(payment.amount)} - ${formatDate(payment.dueDate)}`;
+    }
+
+    function displayAllocation(count, total) {
+      return `${count} תשלומים בלוח.`;
+    }
+
+    function expenseNameOrDefault(expense) {
+      return expense?.name || "הוצאה ללא שם";
+    }
+
+    function taskNameOrDefault(task) {
+      return task?.title || "משימה ללא כותרת";
+    }
+
+    function paymentStatusCycle(status) {
+      const index = STATUS_ORDER.indexOf(status);
+      return STATUS_ORDER[(index + 1) % STATUS_ORDER.length];
+    }
+
+    function maybeScrollToTop() {
+      document.querySelector(".content")?.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateAfterNavigation() {
+      maybeScrollToTop();
+    }
+
+    function renderAndScroll() {
+      render();
+      updateAfterNavigation();
+    }
+
+    function setViewAndScroll(view, options = {}) {
+      navigate(view, options);
+      updateAfterNavigation();
+    }
+
+    function debugState() {
+      return {
+        view: ui.view,
+        activeEventId: ui.activeEventId,
+        back: ui.back
+      };
+    }
+
+    function formatExpensePaymentSummary(expense) {
+      const paid = expense.payments.filter((payment) => payment.status === "paid").length;
+      return `${paid} מתוך ${expense.payments.length} שולם`;
+    }
+
+    function formatDateBadge(dateValue) {
+      return daysBadgeLabel(daysUntil(dateValue));
+    }
+
+    function disabledWhenNoEvent(buttonHtml) {
+      return ui.activeEventId ? buttonHtml : buttonHtml.replace('class="', 'class="is-disabled ');
+    }
+
+    function createPaymentCardView(payment, eventId, expenseId) {
+      return createPaymentStatusButton(payment, eventId, expenseId).outerHTML;
+    }
+
+    function createTaskView(task, eventId) {
+      return createTaskCard(task, eventId).outerHTML;
+    }
+
+    function syncAllCounters() {
+      if (ui.view === "expense-form") {
+        const form = document.querySelector('[data-form="expense-form"]');
+        if (form) updateExpenseSummary(form);
+      }
+    }
+
+    function paymentRowCount(form) {
+      return form.querySelectorAll(".payment-card").length;
+    }
+
+    function updateActiveEventId(id) {
+      ui.activeEventId = id;
+      Storage.saveUi({ activeEventId: id });
+    }
+
+    function ensureActiveEvent() {
+      if (!ui.activeEventId) return null;
+      return findEvent(ui.activeEventId);
+    }
+
+    function cycleTaskStatus(status) {
+      const index = TASK_STATUSES.indexOf(status);
+      return TASK_STATUSES[(index + 1) % TASK_STATUSES.length];
+    }
+
+    function printDebug() {
+      console.log(debugState());
+    }
+
+    // Keep the app shell from staying blank if the browser restores a stale view.
+    if (!state.events.length && ui.activeEventId) {
+      ui.activeEventId = null;
+      Storage.saveUi({ activeEventId: null });
+    }
+  </script>
+</body>
+</html>
